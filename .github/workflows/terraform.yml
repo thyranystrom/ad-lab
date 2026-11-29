@@ -4,10 +4,10 @@ name: Terraform
 on:
   workflow_dispatch: {} # lets you run it manually from the Actions tab
   pull_request:
-    paths: ["terraform/**"]
+    paths: ["Terraform/**"]
   push:
     branches: [main]
-    paths: ["terraform/**"]
+    paths: ["Terraform/**"]
 
 permissions:
   id-token: write # required for OIDC login to Azure
