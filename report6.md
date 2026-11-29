@@ -67,11 +67,31 @@ with `terraform destroy` and rebuilds in seconds.
   `law-adlab-tf` too. Phase 4 proves the stack builds and versions as code, not
   that it runs a second live pipeline.
 
+## Part 2 — CI/CD pipeline (GitHub Actions + OIDC)
+The Terraform code is deployed automatically by a GitHub Actions workflow
+([`.github/workflows/terraform.yml`](.github/workflows/terraform.yml)):
+`terraform plan` runs on every pull request that touches `terraform/`, and
+`terraform apply` runs on merge to `main`. A detection change now goes through
+the same review flow as application code.
+
+Authentication uses **OpenID Connect (OIDC)** — GitHub and Azure trust each other
+through a federated identity credential, so **no secrets or keys are stored in
+the repo**. Terraform state lives in an Azure Storage backend so the pipeline and
+a local machine share one state.
+
+![Terraform pipeline running in GitHub Actions](images/image.png)
+
+Setting this up surfaced three real-world gotchas, each fixed:
+- the runner is case-sensitive, so the folder had to be lowercase `terraform/` to
+  match the workflow's `working-directory` and `paths` filter;
+- the path filter only auto-triggers on changes under `terraform/`;
+- the federated credential subject had to match exactly what GitHub presents
+  (this org presents repo and owner numeric IDs, e.g.
+  `repo:<owner>@<id>/<repo>@<id>:pull_request`).
+
 ## Next steps
-- Add a **GitHub Actions** workflow that runs `terraform plan` on every pull
-  request, so detection changes are reviewed like application code.
-- Fold the portal-built workspace into Terraform with `terraform import`, or
-  point a data collection rule at `law-adlab-tf` to run the coded rules live.
+- Fold the portal-built workspace into Terraform with terraform import, or point a data collection rule at law-adlab-tf to run the coded rules live.
+- Add terraform fmt -check and a policy scanner (e.g. Checkov) as extra pipeline gates.
 
 ## Notes
 - Lab only, isolated network. The subscription ID is kept out of the committed
