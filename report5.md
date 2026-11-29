@@ -135,7 +135,7 @@ The resulting incidents in Microsoft Sentinel / the Defender portal:
 
 ## Tuning note (alert fatigue) — before / after
 
-The first run produced a flood of near-duplicate incidents: the spray fires one alert per 10-minute window, and across repeated test runs this built up to 18 active cases for what is really two attacks. In production that is noise that buries the signal.
+The first run produced a flood of near-duplicate incidents: the spray fires one alert per 10-minute window, and across repeated test runs this built up to 18 active cases for what is really two attacks (See the picture above). In production that is noise that buries the signal.
 
 The fix is alert grouping (rule → Incident settings → group alerts triggered by the rule into a single incident, within a time window). After enabling it and re-running the attacks, the same two attacks collapse to 2 incidents — one Kerberoasting, one Password spraying:
 
