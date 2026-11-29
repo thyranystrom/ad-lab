@@ -41,12 +41,16 @@ rebuilt in minutes:
 
 ## Reports
 Each report is a full, reproducible write-up — environment, exact commands,
-captured log evidence, MITRE ATT&CK mapping, and remediation (done with the help of Claude):
+captured log evidence, MITRE ATT&CK mapping, and remediation:
 
 - [Incident Report #3 — Kerberoasting](./report3.md)
   *(T1087.002, T1558.003, T1110.002, T1078.002)*
 - [Incident Report #4 — BloodHound attack path & password spraying](./report4.md)
   *(T1087.002, T1069.002, T1110.003, T1078.002)*
+- [Incident Report #5 — Detection in Microsoft Sentinel (KQL rules, tuning)](./report5.md)
+  *(T1558.003, T1110.003)*
+- [Incident Report #6 — Detection-as-code with Terraform + CI/CD](./report6.md)
+  *(IaC, GitHub Actions, OIDC)*
 
 ## Key takeaways
 - A single low-privileged domain account is enough to recover service-account
@@ -56,7 +60,13 @@ captured log evidence, MITRE ATT&CK mapping, and remediation (done with the help
 - **You cannot detect what you do not log** — confirming the right audit policy
   is on is the first step of any detection.
 
-## Next
-Phase 3 (in progress): forward the domain controller's security logs to
-**Microsoft Sentinel** and re-implement the filters above as **KQL detection
-rules**, as detection-as-code.
+## Phases
+- **Phase 1–2** — build, attack and detect on the DC (reports #3–#4).
+- **Phase 3** — forward logs to Microsoft Sentinel and detect as KQL analytics
+  rules, with entity mapping and alert-grouping tuning (report #5).
+- **Phase 4** — manage the whole detection stack as **detection-as-code**:
+  Terraform + a GitHub Actions pipeline (plan on PR, apply on merge) with
+  secretless OIDC auth (report #6).
+
+Next: point a data collection rule at the Terraform-built workspace to run the
+coded rules on live data, and add a policy scanner (Checkov) to the pipeline.
