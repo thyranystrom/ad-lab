@@ -133,14 +133,15 @@ The resulting incidents in Microsoft Sentinel / the Defender portal:
 
 ![Active incidents showing Kerberoasting and Password spraying cases](images/sentinel-incidents.png)
 
-### Tuning note (alert fatigue)
-The spray produced several alerts — one per 10-minute window, across repeated
-test runs — which created multiple near-duplicate incidents. In production this
-is noise. The fix is **alert grouping** (Incident settings → group related
-alerts, e.g. by source IP within a time window), which collapses the duplicates
-into a single incident. Reducing noise without missing the attack is the core of
-good detection — the same principle as triaging false positives in the SAST
-scanner (report earlier in this portfolio).
+Tuning note (alert fatigue) — before / after
+
+The first run produced a flood of near-duplicate incidents: the spray fires one alert per 10-minute window, and across repeated test runs this built up to 18 active cases for what is really two attacks. In production that is noise that buries the signal.
+
+The fix is alert grouping (rule → Incident settings → group alerts triggered by the rule into a single incident, within a time window). After enabling it and re-running the attacks, the same two attacks collapse to 2 incidents — one Kerberoasting, one Password spraying:
+
+![Incidents after alert grouping: 2 cases instead of 18](images/Sk%C3%A4rmbild%202026-11-29%20142350.png)
+
+Before: 18 cases. After: 2. Reducing noise without missing the attack is the core of good detection — the same principle as triaging false positives in the SAST scanner (report earlier in this portfolio). Both rules also have entity mapping (account, source IP), so an analyst can pivot from an incident to everything else involving that account or address.
 
 ## MITRE ATT&CK (detection coverage)
 | Attack | Event | Technique |
