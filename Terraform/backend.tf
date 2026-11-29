@@ -7,7 +7,7 @@
 terraform {
   backend "azurerm" {
     resource_group_name  = "rg-tfstate"
-    storage_account_name = "statfadlab" # must be globally unique
+    storage_account_name = "statfadlab2026" # must be globally unique
     container_name       = "tfstate"
     key                  = "adlab.tfstate"
   }
