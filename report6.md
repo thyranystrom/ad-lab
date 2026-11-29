@@ -20,7 +20,7 @@ Clicking rules together in a portal doesn't scale and leaves no history. As code
   requests and `terraform plan` the same way code changes do.
 
 ## What the code defines
-A single [`main.tf`](./terraform/main.tf) (azurerm provider) declares:
+A single [`main.tf`](./Terraform/main.tf) (azurerm provider) declares:
 - a resource group (`rg-adlab-tf`) and a Log Analytics workspace (`law-adlab-tf`),
 - Microsoft Sentinel onboarding on that workspace,
 - two `azurerm_sentinel_alert_rule_scheduled` resources — **Kerberoasting**
