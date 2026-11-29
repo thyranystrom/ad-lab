@@ -70,7 +70,7 @@ with `terraform destroy` and rebuilds in seconds.
 ## Part 2 — CI/CD pipeline (GitHub Actions + OIDC)
 The Terraform code is deployed automatically by a GitHub Actions workflow
 ([`.github/workflows/terraform.yml`](.github/workflows/terraform.yml)):
-`terraform plan` runs on every pull request that touches `terraform/`, and
+`terraform plan` runs on every pull request that touches `Terraform/`, and
 `terraform apply` runs on merge to `main`. A detection change now goes through
 the same review flow as application code.
 
