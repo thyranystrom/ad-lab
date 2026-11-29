@@ -7,6 +7,7 @@
 #  Auth: run `az login` first (the azurerm provider uses your Azure CLI login).
 #  Deploy: terraform init -> terraform plan -> terraform apply
 #  Tear down: terraform destroy
+# test of CI-pipeline
 # ============================================================================
 
 terraform {
