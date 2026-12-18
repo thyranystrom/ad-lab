@@ -51,6 +51,7 @@ captured log evidence, MITRE ATT&CK mapping, and remediation:
   *(T1558.003, T1110.003)*
 - [Incident Report #6 — Detection-as-code with Terraform + CI/CD](./report6.md)
   *(IaC, GitHub Actions, OIDC)*
+- [Incident report #7 – NTLMv1 downgrade authentication](report7.md) – *T1557.001, T1550.002, T1562.006*
 
 ## Key takeaways
 - A single low-privileged domain account is enough to recover service-account
