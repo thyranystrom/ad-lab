@@ -50,8 +50,7 @@ Note on credentials: testuser is a lab account, so I already knew its password. 
 ```bash
 sudo ntpdate -u 192.168.56.10
 impacket-getTGT lab.local/testuser -dc-ip 192.168.56.10
-export KRB5CCNAME=testuser.ccache
-impacket-getST -k -no-pass -spn cifs/DC01.lab.local lab.local/testuser -dc-ip 192.168.56.10
+impacket-getST -spn cifs/DC01.lab.local lab.local/testuser -dc-ip 192.168.56.10
 impacket-describeTicket 'testuser@cifs_DC01.lab.local@LAB.LOCAL.ccache'
 ```
 
