@@ -83,13 +83,11 @@ Both logons on DC01, side by side — only `LmPackageName` differs:
 
 ![NTLM V1 and V2 on DC01](images/week1-dc01-ntlm-v1-v2.png)
 
-## Operational notes (gotchas during execution)
+## Operational notes
 
 - **A silent rule can mean "no data".** Sentinel had received nothing from DC01 for 2.5 weeks. Always confirm the event exists on the source, then in the SIEM, before trusting a rule.
 - **Do not use *Save state* on a DC running AMA.** The agent processes kept running after resume but never reconnected to Azure. Only a full reboot fixed it, and data took ~30 minutes to arrive afterwards. A scheduled task now restarts AMA 5 minutes after boot.
 - **One GPO setting can turn off all auditing.** Configuring a single advanced audit subcategory in the Default Domain Policy replaced the DC's local audit policy, so every subcategory not in that GPO (including Kerberos) became *No Auditing*.
-- **Editing `audit.csv` is not enough.** If the GPO version is not incremented, the DC re-applies its cached copy at the next reboot; the audit client-side extension must also be registered on the GPO. Fixed with `scripts/Set-DCAuditPolicy.ps1`, verified across a reboot.
-- **smbclient tries Kerberos first.** Use `--use-kerberos=off` to be sure you are testing NTLM.
 - **`WorkstationName` is set by the client** in the AUTH message and can be spoofed; correlate with `IpAddress`.
 
 ## Severity
