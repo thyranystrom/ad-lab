@@ -1,4 +1,4 @@
-# INCIDENT REPORT #7 — NTLMv1 downgrade authentication
+# Detection report #7 — NTLMv1 downgrade authentication
 
 ## Alert summary
 
@@ -7,7 +7,7 @@
 - **Source:** `192.168.56.12` (Kali), reported workstation name `KALI`
 - **Privilege required:** any valid domain account; no admin rights
 - **Result:** DC01 accepted NTLMv1 with default settings (`STATUS_SUCCESS`)
-- **MITRE ATT&CK techniques:** T1557.001, T1550.002, T1562.006
+- **MITRE ATT&CK techniques:** T1187, T1557.001, T1110.002, T1550.002
 
 ## Lab environment
 
@@ -83,6 +83,8 @@ Both logons on DC01, side by side — only `LmPackageName` differs:
 
 ![NTLM V1 and V2 on DC01](images/week1-dc01-ntlm-v1-v2.png)
 
+**Note on NTLMv1-ESS:** the test produced NTLMv1 *with* Extended Session Security (ESS). With ESS, the client challenge is mixed into the response, so the chosen-server-challenge attack — where an NTLMv1 response can be converted back into the NT hash — does not apply directly. Attackers therefore also try to make clients drop ESS (for example with Responder's `--disable-ess`). The finding stands either way: DC01 accepts NTLMv1, and any client that can be made to send NTLMv1 without ESS exposes a response that can be turned into the user's NT hash.
+
 ## Operational notes
 
 - **A silent rule can mean "no data".** Sentinel had received nothing from DC01 for 2.5 weeks. Always confirm the event exists on the source, then in the SIEM, before trusting a rule.
@@ -114,7 +116,7 @@ SecurityEvent
 | project TimeGenerated, Computer, TargetUserName, WorkstationName, IpAddress
 ```
 
-Scheduled analytics rule: run every 5 minutes, 5-hour lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`).
+Scheduled analytics rule: run every 5 minutes, 30-minute lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`).
 
 The NTLMv1 event in Sentinel, and the incident the rule raised:
 
@@ -143,9 +145,10 @@ The NTLMv1 event in Sentinel, and the incident the rule raised:
 
 | Technique | ID | Stage |
 |---|---|---|
+| Forced Authentication | T1187 | Credential Access |
 | LLMNR/NBT-NS Poisoning and SMB Relay | T1557.001 | Credential Access |
+| Password Cracking | T1110.002 | Credential Access |
 | Pass the Hash | T1550.002 | Lateral Movement |
-| Impair Defenses: Indicator Blocking | T1562.006 | Defense Evasion |
 
 ## Tools used
 
