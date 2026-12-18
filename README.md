@@ -1,73 +1,85 @@
 # Active Directory Attack & Detection Lab
-
-This is my Active Directory security lab, built from scratch to practise the full
-cycle an attacker and a defender go through: **build a realistic domain, attack
-it, and then detect the attacks in the logs.** It extends my
-[SOC home lab](https://github.com/thyranystrom/home-lab) with an identity/AD focus.
-
-Everything here is run in an **isolated, offline lab** (VirtualBox host-only
-network). Nothing is pointed at real systems. The deliberately weak passwords in
-the scripts and reports exist only so the lab is reproducible — never reuse them.
-
+ 
+An Active Directory lab built from scratch to practise the full detection-engineering cycle:
+**build a realistic domain, attack it, understand the telemetry, and detect the attack in a SIEM —
+then prove the detection works and document it.**
+ 
+Each technique follows the same method:
+ 
+1. **Baseline** — capture what normal looks like (Wireshark + Windows events).
+2. **Attack** — reproduce the technique from Kali with a low-privileged account.
+3. **Detect** — write the rule in KQL for Microsoft Sentinel (Wazuh as secondary SIEM).
+4. **Test** — positive test (the attack alerts) *and* negative test (normal traffic stays silent).
+5. **Document** — a report with evidence, tuning, false positives, blind spots, remediation and MITRE ATT&CK mapping.
+ 
+Everything runs in an **isolated, offline lab** (VirtualBox host-only network). The weak passwords
+in the scripts and reports exist only to make the lab reproducible — never reuse them.
+ 
+## Detection coverage
+ 
+| Stage | Technique | MITRE ATT&CK | Detection | Report | Status |
+|---|---|---|---|---|---|
+| Foundations | Kerberos & NTLM baseline | – | – | [#7](./report7.md) | ✅ |
+| Discovery | BloodHound attack-path mapping | T1087.002, T1069.002 | DC events | [#4](./report4.md) | ✅ |
+| Credential access | Kerberoasting (RC4) | T1558.003 | 4769, Sentinel rule | [#3](./report3.md), [#5](./report5.md) | ✅ |
+| Credential access | Password spraying | T1110.003 | 4771, Sentinel rule | [#4](./report4.md), [#5](./report5.md) | ✅ |
+| Credential access | NTLMv1 downgrade | T1187, T1557.001, T1110.002 | 4624 `NTLM V1`, Sentinel rule | [#7](./report7.md) | ✅ |
+| Discovery | BloodHound collection (detection) | T1087.002 | | | → |
+| Credential access | AS-REP roasting | T1558.004 | | | → |
+| Lateral movement | Pass-the-Hash | T1550.002 | | | → |
+| Privilege escalation | RBCD | T1098, T1550.003 | | | → |
+| Domain dominance | DCSync | T1003.006 | | | → |
+| AD CS | ESC1 | T1649 | | | → |
+| Hybrid | Entra Connect sync abuse | T1556.007, T1078.004 | | | → |
+ 
+✅ done · → planned (one technique per week)
+ 
+## Reports
+ 
+| # | Report | Focus |
+|---|---|---|
+| 3 | [Kerberoasting](./report3.md) | Attack + detection on the DC (RC4 filtering of 4769) |
+| 4 | [BloodHound attack path & password spraying](./report4.md) | Attack path to Domain Admins, 4771 spray signature |
+| 5 | [Detection in Microsoft Sentinel](./report5.md) | Log pipeline to Sentinel, KQL rules, entity mapping, alert grouping |
+| 6 | [Detection-as-code with Terraform + CI/CD](./report6.md) | Sentinel stack in Terraform, GitHub Actions with OIDC |
+| 7 | [NTLMv1 downgrade authentication](./report7.md) | Protocol-level baseline, positive/negative tests, tuning, log-source health |
+ 
+Reports #1–#2 are in my [SOC home lab](https://github.com/thyranystrom/home-lab) (Wazuh), which this lab extends.
+ 
 ## Environment
+ 
 | Role | Host | IP | OS |
 |---|---|---|---|
 | Domain controller | DC01.lab.local | 192.168.56.10 | Windows Server 2022 (Eval) |
 | Domain client | DESKTOP-S3QQCUD | 192.168.56.11 | Windows 11 Enterprise (Eval) |
 | Attacker | kali | 192.168.56.12 | Kali Linux |
-
-The domain `lab.local` and all its users, groups and seeded weaknesses are built
-from one idempotent PowerShell script, so the whole lab can be torn down and
-rebuilt in minutes:
-
-- [`build-lab-ad.ps1`](./build-lab-ad.ps1) — creates ~24 users, a Kerberoastable
-  service account (`svc_sql`), a password left in an account description, a
-  dangerous nested group (`IT-Support` → `Domain Admins`), and two accounts that
-  share a weak password.
-
-## What I did
-
-**Attacked** the domain from Kali, starting from a single low-privileged user:
-- Mapped attack paths to Domain Admins with **BloodHound**.
-- **Kerberoasting** — recovered a service account's password offline.
-- **Password spraying** — found weak, shared passwords.
-
-**Detected** the same attacks on the domain controller:
-- Isolated the Kerberoasting ticket from high-volume 4769 noise by filtering on
-  **RC4 (0x17)**.
-- Found that the Kerberos auth events were **not audited by default**, enabled
-  the audit policy, and re-ran the attack to capture the **4771** spray signature
-  (many failures from one source, with the valid accounts absent).
-
-## Reports
-Each report is a full, reproducible write-up — environment, exact commands,
-captured log evidence, MITRE ATT&CK mapping, and remediation:
-
-- [Incident Report #3 — Kerberoasting](./report3.md)
-  *(T1087.002, T1558.003, T1110.002, T1078.002)*
-- [Incident Report #4 — BloodHound attack path & password spraying](./report4.md)
-  *(T1087.002, T1069.002, T1110.003, T1078.002)*
-- [Incident Report #5 — Detection in Microsoft Sentinel (KQL rules, tuning)](./report5.md)
-  *(T1558.003, T1110.003)*
-- [Incident Report #6 — Detection-as-code with Terraform + CI/CD](./report6.md)
-  *(IaC, GitHub Actions, OIDC)*
-- [Incident report #7 – NTLMv1 downgrade authentication](report7.md) – *T1557.001, T1550.002, T1562.006*
-
+| SIEM (primary) | Microsoft Sentinel | – | DC01 via Azure Arc + Azure Monitor Agent |
+| SIEM (secondary) | wazuh-server | 192.168.56.109 | Wazuh |
+ 
+The domain `lab.local` — users, groups and seeded weaknesses — is built by one idempotent
+PowerShell script, so the lab can be torn down and rebuilt in minutes:
+[`build-lab-ad.ps1`](./build-lab-ad.ps1) (~24 users, a Kerberoastable service account, a password in an
+account description, a nested group path to Domain Admins, and shared weak passwords).
+ 
+## Detection-as-code
+ 
+The Sentinel workspace and analytics rules are defined in [Terraform](./Terraform/) and deployed through
+a GitHub Actions pipeline (plan on PR, apply on merge) with secretless OIDC authentication. See [report #6](./report6.md).
+ 
 ## Key takeaways
-- A single low-privileged domain account is enough to recover service-account
-  credentials and to find a path to Domain Admins.
-- Detection is about **filtering signal from noise** (e.g. RC4 service tickets),
-  not just about whether an event exists.
-- **You cannot detect what you do not log** — confirming the right audit policy
-  is on is the first step of any detection.
-
-## Phases
-- **Phase 1–2** — build, attack and detect on the DC (reports #3–#4).
-- **Phase 3** — forward logs to Microsoft Sentinel and detect as KQL analytics
-  rules, with entity mapping and alert-grouping tuning (report #5).
-- **Phase 4** — manage the whole detection stack as **detection-as-code**:
-  Terraform + a GitHub Actions pipeline (plan on PR, apply on merge) with
-  secretless OIDC auth (report #6).
-
-Next: point a data collection rule at the Terraform-built workspace to run the
-coded rules on live data, and add a policy scanner (Checkov) to the pipeline.
+ 
+- **You cannot detect what you do not log.** Kerberos auditing was off by default, and a single
+  advanced-audit setting in the wrong GPO silently turned off every other subcategory.
+- **A silent rule can mean "no data".** Always confirm an event exists on the source, then in the SIEM,
+  before trusting a rule — and alert on missing log sources.
+- **Detection is about separating signal from noise**, such as RC4 service tickets among normal 4769
+  events, or NTLMv1 among NTLMv2 logons.
+- **Test that the rule stays silent**, not only that it fires.
+- One low-privileged domain account is enough to recover service-account credentials and find a path
+  to Domain Admins.
+ 
+## Roadmap
+ 
+- Weekly: one new technique with a rule, tests and a report (see the coverage table).
+- Older reports (#3–#5) updated to the same format as #7: negative tests, false positives and blind spots.
+- All rules converted to **Sigma**.
