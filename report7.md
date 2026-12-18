@@ -83,7 +83,7 @@ Both logons on DC01, side by side — only `LmPackageName` differs:
 
 ![NTLM V1 and V2 on DC01](images/week1-dc01-ntlm-v1-v2.png)
 
-**Note on NTLMv1-ESS:** the test produced NTLMv1 *with* Extended Session Security (ESS). With ESS, the client challenge is mixed into the response, so the chosen-server-challenge attack — where an NTLMv1 response can be converted back into the NT hash — does not apply directly. Attackers therefore also try to make clients drop ESS (for example with Responder's `--disable-ess`). The finding stands either way: DC01 accepts NTLMv1, and any client that can be made to send NTLMv1 without ESS exposes a response that can be turned into the user's NT hash.
+**Note on NTLMv1-ESS:** the test produced NTLMv1 *with* Extended Session Security (ESS). With ESS, the client challenge is mixed into the response, so the chosen-server-challenge attack — where an NTLMv1 response can be converted back into the NT hash — does not apply directly. Attackers therefore also try to make clients drop ESS (for example with Responder. The finding stands either way: DC01 accepts NTLMv1, and any client that can be made to send NTLMv1 without ESS exposes a response that can be turned into the user's NT hash.
 
 ## Operational notes
 
