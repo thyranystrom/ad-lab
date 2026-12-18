@@ -26,7 +26,7 @@ An attacker does not need to break anything to obtain an NTLMv1 response. They n
 1. A position on the internal network — a phished workstation, a compromised server, or a rogue device.
 2. A way to make a victim authenticate to them — LLMNR/NBT-NS poisoning, or coercing a server to connect back.
 3. A victim that answers with NTLMv1 — a legacy device, a misconfigured client, or a server that still accepts it.
-4. A chosen server challenge, which lets the NTLMv1 response be turned back into the victim's NT hash.
+4. A chosen server challenge and no Extended Session Security, which lets the NTLMv1 response be turned back into the victim's NT hash.
 
 **Full chain:** network foothold → poison or coerce → capture NTLMv1 → recover NT hash → Pass-the-Hash as the victim. If the victim is a computer account such as a domain controller, this can end in full domain compromise.
 
@@ -116,7 +116,7 @@ SecurityEvent
 | project TimeGenerated, Computer, TargetUserName, WorkstationName, IpAddress
 ```
 
-Scheduled analytics rule: run every 5 minutes, 30-minute lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`).
+Scheduled analytics rule: run every 5 minutes, 30-minute lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`). Alert grouping is enabled per Account + Host within 30 minutes, so overlapping runs update the same incident instead of creating duplicates.
 
 The NTLMv1 event in Sentinel, and the incident the rule raised:
 
@@ -130,7 +130,7 @@ The NTLMv1 event in Sentinel, and the incident the rule raised:
 | Kerberos logon | no match | ✅ |
 
 **Known false positives:** `ANONYMOUS LOGON` null sessions (excluded), legacy printers, NAS devices, old applications.
-**Blind spots:** `WorkstationName` can be spoofed — correlate with `IpAddress`. NTLM logons to member servers are only visible if those servers' logs are collected. No data at all if the agent or auditing fails, which is why the health rule exists.
+**Blind spots:** `WorkstationName` can be spoofed — correlate with `IpAddress`. NTLM logons to member servers are only visible if those servers' logs are collected. No data at all if the agent or auditing fails, which is why a log-source health rule is needed.
 
 ## Remediation
 
