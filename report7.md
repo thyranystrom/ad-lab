@@ -43,6 +43,8 @@ An attacker does not need to break anything to obtain an NTLMv1 response. They n
 
 All traffic captured in Wireshark on Kali (`eth0`, promiscuous mode allowed on the host-only adapter).
 
+Note on credentials: testuser is a lab account, so I already knew its password. A real attacker starts from valid credentials obtained another way — password spraying or brute force (T1110), phishing (T1566), credentials dumped from a compromised host (T1003), or responses captured and cracked offline from an earlier NTLM/Kerberos interaction. Any domain user is enough; no privileges are required for the steps below.
+
 ### Part A — Kerberos baseline
 
 ```bash
