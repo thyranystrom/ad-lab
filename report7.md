@@ -114,15 +114,7 @@ SecurityEvent
 | project TimeGenerated, Computer, TargetUserName, WorkstationName, IpAddress
 ```
 
-Scheduled analytics rule: run every 5 minutes, 1-hour lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`).
-
-**Log source health** (alert when the DC stops sending data — MITRE T1562):
-```kusto
-Heartbeat
-| where Computer startswith "DC01"
-| summarize LastSeen = max(TimeGenerated)
-| where LastSeen < ago(30m)
-```
+Scheduled analytics rule: run every 5 minutes, 5-hour lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`).
 
 The NTLMv1 event in Sentinel, and the incident the rule raised:
 
