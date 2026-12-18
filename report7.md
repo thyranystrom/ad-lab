@@ -99,7 +99,7 @@ A single NTLMv1 logon is not a compromise, but it shows that the domain accepts 
 
 ### Audit prerequisite
 
-Enabled on the domain controllers, in one GPO (Default Domain Controllers Policy), via `scripts/Set-DCAuditPolicy.ps1`:
+Enabled on the domain controllers, in one GPO (Default Domain Controllers Policy):
 - **Logon/Logoff → Logon:** Success, Failure (4624, 4625)
 - **Account Logon → Credential Validation:** Success, Failure (4776)
 - **Account Logon → Kerberos Authentication Service / Service Ticket Operations:** Success, Failure (4768, 4769)
