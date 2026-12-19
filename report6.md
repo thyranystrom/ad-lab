@@ -46,13 +46,13 @@ terraform apply          # builds rg-adlab-tf with the whole stack
 ## Verification
 `terraform apply` created the resource group, workspace, Sentinel onboarding and
 both rules in ~2 minutes. In the portal, both rules appear under Sentinel →
-Analytics → Active rules, **Enabled**, deployed entirely from code:
+Analytics → Active rules, **Enabled**, deployed entirely from code. The Terraform-built workspace now receives live data from DC01 and the coded rules run on it:
 
 ![Both detection rules deployed to Sentinel from Terraform](images/Sk%C3%A4rmbild%202026-11-29%20201947.png)
 
 Changing a rule is now a one-line edit → `terraform plan` (which prints exactly
 what will change, e.g. *1 to change*) → `terraform apply`. The stack tears down
-with `terraform destroy` and rebuilds in seconds.
+with `terraform destroy` and rebuilds in seconds. 
 
 ## Operational notes
 - **Provider registration.** On first run, azurerm tries to register every Azure
