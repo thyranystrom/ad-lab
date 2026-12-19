@@ -89,10 +89,6 @@ Setting this up surfaced three real-world gotchas, each fixed:
   (this org presents repo and owner numeric IDs, e.g.
   `repo:<owner>@<id>/<repo>@<id>:pull_request`).
 
-## Next steps
-- Fold the portal-built workspace into Terraform with terraform import, or point a data collection rule at law-adlab-tf to run the coded rules live.
-- Add terraform fmt -check and a policy scanner (e.g. Checkov) as extra pipeline gates.
-
 ## Notes
 - Lab only, isolated network. The subscription ID is kept out of the committed
   file; auth comes from `az login` (or the `ARM_SUBSCRIPTION_ID` env var).
