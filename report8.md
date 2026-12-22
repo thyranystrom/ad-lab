@@ -69,31 +69,12 @@ Both attacks confirmed first in DC01's local Security log — 4624 (Pass-the-Has
 - A SACL auditing *Replicating Directory Changes* must exist on the domain object (default on domain controllers).
  
 ### Pass-the-Hash
- 
-```kusto
-SecurityEvent
-| where EventID == 4624                           // Successful logon
-| where AuthenticationPackageName == "NTLM"       // NTLM, not Kerberos
-| where LogonTypeName == "3 - Network"            // Remote network logon
-| where Account !endswith "$"                     // A user, not a computer account
-| project TimeGenerated, Account, WorkstationName, IpAddress
-// NTLM network logon from an unusual source, or by an account that normally uses Kerberos,
-// is a Pass-the-Hash indicator (T1550.002). Correlate with IpAddress — WorkstationName is attacker-controlled.
-```
+
 Pass-the-Hash cannot be confirmed from a single event; it is detected by deviation from a baseline (unusual source IP, NTLM where Kerberos is normal, blank workstation name). This is where UEBA and watchlists of known service accounts reduce false positives.
  
 ![Pass-the-Hash in Sentinel](images/report8-pth-sentinel.png)
  
 ### DCSync
- 
-```kusto
-SecurityEvent
-| where EventID == 4662                           // An operation was performed on an AD object
-| where Properties has "1131f6aa"                 // DS-Replication-Get-Changes — the DCSync replication right
-| where Account !endswith "$"                      // Exclude computer accounts; real DCs ($) replicate legitimately
-| project TimeGenerated, Account, ObjectName, AccessMask
-// A non-DC account exercising the directory-replication right = DCSync (credential dumping, T1003.006)
-```
  
 ![DCSync in Sentinel](images/report8-dcsync-sentinel.png)
  
