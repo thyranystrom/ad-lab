@@ -26,9 +26,9 @@ in the scripts and reports exist only to make the lab reproducible — never reu
 | Credential access | NTLMv1 downgrade | T1187, T1557.001, T1110.002 | 4624 `NTLM V1`, Sentinel rule | [#7](./report7.md) | ✅ |
 | Discovery | BloodHound collection (detection) | T1087.002 | | | → |
 | Credential access | AS-REP roasting | T1558.004 | | | → |
-| Lateral movement | Pass-the-Hash | T1550.002 | | | → |
+| Lateral movement | Pass-the-Hash | T1550.002 | Sentinel (4624 NTLM) | [#8](report8.md) | ✅ |
 | Privilege escalation | RBCD | T1098, T1550.003 | | | → |
-| Domain dominance | DCSync | T1003.006 | | | → |
+| Domain dominance | DCSync | T1003.006 | Sentinel (4662) | [#8](report8.md) | ✅ |
 | AD CS | ESC1 | T1649 | | | → |
 | Hybrid | Entra Connect sync abuse | T1556.007, T1078.004 | | | → |
  
@@ -43,6 +43,7 @@ in the scripts and reports exist only to make the lab reproducible — never reu
 | 5 | [Detection in Microsoft Sentinel](./report5.md) | Log pipeline to Sentinel, KQL rules, entity mapping, alert grouping |
 | 6 | [Detection-as-code with Terraform + CI/CD](./report6.md) | Sentinel stack in Terraform, GitHub Actions with OIDC |
 | 7 | [NTLMv1 downgrade authentication](./report7.md) | Protocol-level baseline, positive/negative tests, tuning, log-source health |
+| 8 | [Pass-the-Hash & DCSync](./report8.md) | Hash reuse to directory replication, 4624 NTLM context + 4662 replication signature |
  
 Reports #1–#2 are in my [SOC home lab](https://github.com/thyranystrom/home-lab) (Wazuh), which this lab extends.
  
