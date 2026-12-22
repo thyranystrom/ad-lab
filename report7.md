@@ -107,14 +107,6 @@ Enabled on the domain controllers, in one GPO (Default Domain Controllers Policy
 
 ### Detection logic
 
-```kusto
-SecurityEvent
-| where EventID == 4624
-| where AuthenticationPackageName == "NTLM" and LmPackageName == "NTLM V1"
-| where TargetUserName != "ANONYMOUS LOGON"
-| project TimeGenerated, Computer, TargetUserName, WorkstationName, IpAddress
-```
-
 Scheduled analytics rule: run every 5 minutes, 30-minute lookback, alert on more than 0 results. Entities: Account (Name → `TargetUserName`), Host (HostName → `Computer`), IP (Address → `IpAddress`). Alert grouping is enabled per Account + Host within 30 minutes, so overlapping runs update the same incident instead of creating duplicates.
 
 The NTLMv1 event in Sentinel, and the incident the rule raised:
