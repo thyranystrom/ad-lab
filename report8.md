@@ -1,4 +1,4 @@
-# DETECTION REPORT #8 — Pass-the-Hash and DCSync
+# INCIDENT REPORT #8 — Pass-the-Hash and DCSync
  
 ## Alert summary
  
